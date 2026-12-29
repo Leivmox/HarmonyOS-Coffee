@@ -6,7 +6,8 @@ import { validForm } from '../utils/validform';
 import { PromptAction, router } from '@kit.ArkUI';
 //导入注册,登录接口
 import { login, register } from '../api/api';
-import { saveStorage } from '../utils/storage';
+import { http } from '@kit.NetworkKit';
+import { saveLoginData } from '../utils/storage';
 
 // //调用网络请求 测试一言
 // hitokoto()
@@ -229,7 +230,7 @@ struct LoginPage {
             if (valid_result) {
               //真正的登录逻辑
               login(this.userPhone, this.userPassword)
-                .then(res => {
+                .then(async (res: http.HttpResponse): Promise<void> => {
                   console.log("登录接口请求成功=>", JSON.stringify(Object(res).result))
 
                   //Toast显示登录结果
@@ -272,9 +273,12 @@ struct LoginPage {
                     AppStorage.setOrCreate('token', tokenVal);
 
                     // 2. 持久化存储 (保存到本地文件，下次打开APP还在)
-                    // 你的 saveStorage 可能是封装的 Preferences
-                    saveStorage("user_token", tokenVal, getContext(this));
-                    saveStorage("user_phone", this.userPhone, getContext(this));
+                    try {
+                      await saveLoginData(tokenVal, this.userPhone, getContext(this));
+                    } catch (err) {
+                      this.promptAction.showToast({ message: "登录信息保存失败，请重试" });
+                      return;
+                    }
 
                     console.log("Token已写入AppStorage，值:", tokenVal);
 

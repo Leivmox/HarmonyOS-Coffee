@@ -39,6 +39,14 @@ function saveStorage(key: string, value: preferences.ValueType, context?: Contex
   console.log(`[Storage] 保存 key=${key}, val=${value}`);
 }
 
+// 登录信息一起写入缓存，再异步持久化
+export async function saveLoginData(token: string, phone: string, context: Context): Promise<void> {
+  const prefs: preferences.Preferences = getPrefs(context);
+  prefs.putSync("user_token", token);
+  prefs.putSync("user_phone", phone);
+  await prefs.flush();
+}
+
 // 删除数据
 function delStorage(key: string, context?: Context) {
   let prefs = getPrefs(context);
